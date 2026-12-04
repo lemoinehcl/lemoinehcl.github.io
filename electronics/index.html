@@ -1,0 +1,488 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>Electronic Signal Generator</title>
+    <link rel="stylesheet" href="../styles.css">
+</head>
+<body>
+    <button id="theme-toggle" class="theme-btn">🌙 Dark Mode</button>
+
+    <h1>Signal Generator</h1>
+
+
+    <div class="header-links">
+        <a href="../index.html">More Projects</a>
+    </div>
+
+    <div class="narrative-container">
+        <div class="narrative-text">
+            <h2>Introduction</h2>
+            <p>
+                This project is based on a coding project I did a few years ago where I created different
+                waveforms and then combined them to make fun sounds. I made 4 different wave shapes:
+                sine, square, triangle, and sawtooth. The goal is to make similar waveforms using analog
+                circuits and to combine them in a similar way to that of the code. We can see how accurate
+                it is by comparing the FFT spectra.
+            </p>
+        </div>
+
+        <div class="narrative-text">
+            <h2>Parts</h2>
+            <p>
+                I was limited to what parts I could find in the electronics lab.
+            </p>
+
+            <table>
+                <tr>
+                    <th>Number</th>
+                    <th>Type</th>
+                </tr>
+                <tr>
+                    <td>1</td>
+                    <td>capacitor, 100nF</td>
+                </tr>
+                <tr>
+                    <td>1</td>
+                    <td>capacitor, 10nF</td>
+                </tr>
+                <tr>
+                    <td>1</td>
+                    <td>capacitor, 100pF</td>
+                </tr>
+                <tr>
+                    <td>1</td>
+                    <td>diode</td>
+                </tr>
+                <tr>
+                    <td>2</td>
+                    <td>NPN bipolar transistor</td>
+                </tr>
+                <tr>
+                    <td>1</td>
+                    <td>PNP bipolar transistor</td>
+                </tr>
+                <tr>
+                    <td>1</td>
+                    <td>resistor, 1M</td>
+                </tr>
+                <tr>
+                    <td>1</td>
+                    <td>resistor, 140K</td>
+                </tr>
+                <tr>
+                    <td>2</td>
+                    <td>resistor, 100K</td>
+                </tr>
+                <tr>
+                    <td>2</td>
+                    <td>resistor, 18K</td>
+                </tr>
+                <tr>
+                    <td>28</td>
+                    <td>resistor, 10K</td>
+                </tr>
+                <tr>
+                    <td>1</td>
+                    <td>resistor, 8K</td>
+                </tr>
+                <tr>
+                    <td>4</td>
+                    <td>resistor, 4.7K</td>
+                </tr>
+                <tr>
+                    <td>2</td>
+                    <td>resistor, 2.2K</td>
+                </tr>
+                <tr>
+                    <td>2</td>
+                    <td>resistor, 1.2K</td>
+                </tr>
+                <tr>
+                    <td>8</td>
+                    <td>resistor, 1K</td>
+                </tr>
+                <tr>
+                    <td>2</td>
+                    <td>resistor, 800</td>
+                </tr>
+                <tr>
+                    <td>1</td>
+                    <td>resistor, 390</td>
+                </tr>
+                <tr>
+                    <td>2</td>
+                    <td>pot, 10K</td>
+                </tr>
+                <tr>
+                    <td>1</td>
+                    <td>pot, 250K</td>
+                </tr>
+                <tr>
+                    <td>1</td>
+                    <td>NE555</td>
+                </tr>
+                <tr>
+                    <td>16</td>
+                    <td>LM833 op amp</td>
+                </tr>
+                
+                </table>
+        </div>
+
+        <div class="narrative-text">
+            <h2>Oscillator</h2>
+            <p>
+                The first part of the circuit is the oscillator. The code produces 4 different waveforms: sine,
+                square, triangle, and sawtooth. The previous coding project gives examples of perfect, ideal
+                waveforms.
+            </p>
+        </div>
+
+        <div class="narrative-media">
+            <figure>
+                <img src="images/waves_all.png" alt="All Waves" class="about-img">
+                <figcaption>Ideal waveforms for all 4 shapes along with their FFT spectra.</figcaption>
+            </figure>
+        </div>
+
+        <div class="narrative-text">
+            <p>
+                The base of the oscillators is a 555 timer circuit in an astable configuration. It’s powered by
+                4.5V. I intended to power the circuit with a battery, but that introduced too much noise. The
+                100kΩ resistor in the image is actually a 250kΩ potentiometer, which is used to adjust the
+                frequency. The minimum frequency, when <code>R<sub>2</sub></code> = 250kΩ, is about 29 Hz, while the maximum
+                frequency, when <code>R<sub>2</sub></code> = 0Ω, is about 6000 Hz.
+            </p>
+        </div>
+
+        <div class="narrative-media">
+            <figure>
+                <img src="images/555osc.png" alt="Oscillator Circuit" class="about-img" style="max-width: 80%; height: auto;">
+                <figcaption>555 astable multivibrator circuit.</figcaption>
+            </figure>
+        </div>
+
+        <div class="narrative-text">
+            <p>
+                The ’OUT’ pin of the 555 timer gives the basis of the square wave (labeled Vsq on the
+                diagram), and the ’THRS’ pin gives the basis of the triangle wave (labeled Vtri). These two
+                waves go into similar circuits designed to amplify them to the same <code>V<sub>PP</sub></code> and center them to
+                0V
+            </p>
+        </div>
+
+        <div class="narrative-media">
+            <figure>
+                <div style="display: flex; gap: 10px; justify-content: center; align-items: center;">
+                    <img src="images/Vsqu.png" alt="Square wave circuit" class="about-img" style="max-width: 45%; height: auto;">
+                    <img src="images/vtri.png" alt="Triangle wave circuit" class="about-img" style="max-width: 45%; height: auto;">
+                </div>
+                <figcaption>Circuits for the square (left) and triangle (right) waves.</figcaption>
+            </figure>
+        </div>
+
+        <div class="narrative-text">
+            <p>
+                The triangle wave can be used to make a sine wave. While this sine wave circuit works
+                in LTSpice, I wasn’t able to get it to work in the lab. The two NPN transistors had to be in 
+                thermal equilibrium, which would've required an IC that I didn't have access to.
+            </p>
+        </div>
+
+        <div class="narrative-media">
+            <figure>
+                <img src="images/vsin.png" alt="Sine wave circuit" class="about-img" style="max-width: 80%; height: auto;">
+                <figcaption>Sine wave circuit.</figcaption>
+            </figure>
+        </div>
+
+        <div class="narrative-text">
+            <p>
+                The sawtooth wave can be created by combining the square and triangle waves. The
+                outputs Vsout and Vtout on the diagrams for the square and triangle waves are combined to
+                create the sawtooth. The initial wave has to be adjusted similar to the square and triangle
+                waves to center it around 0V. The square wave comes in through the NPN transistor, while
+                the triangle wave connects via a 10kΩ resistor to both the inverting and noninverting inputs
+                of the opamp.
+            </p>
+        </div>
+
+        <div class="narrative-media">
+            <figure>
+                <img src="images/vsaw.png" alt="Sawtooth wave circuit" class="about-img" style="max-width: 80%; height: auto;">
+                <figcaption>Sawtooth wave circuit.</figcaption>
+            </figure>
+        </div>
+
+        <div class="narrative-text">
+            <p>
+                Combining all the circuits gives the full oscillator circuit.
+            </p>
+        </div>
+
+        <div class="narrative-media">
+            <figure>
+                <img src="images/fullcirc.png" alt="Full oscillator circuit" class="about-img">
+                <figcaption>Full oscillator circuit.</figcaption>
+            </figure>
+        </div>
+
+        <div class="narrative-text">
+            <p>
+                This gives 3 different shaped outputs: square, triangle, and sawtooth, since the sine wave
+                doesn’t work. These can be compared to the ideal waveforms from the code. The square
+                wave is not exactly 50% duty cycle, the triangle wave is slightly curved, and the sawtooth
+                wave has a bump in it, but the FFT spectra are relatively similar to the ideal. All three
+                waves are at 85 Hz and 3 <code>V<sub>PP</sub></code>.
+            </p>
+        </div>
+
+        <div class="narrative-media">
+            <figure>
+                <img src="images/real.png" alt="All waveforms" class="about-img">
+                <figcaption>Real waveforms from the oscillator circuit compared to the ideal waveforms from code along with their FFT spectra.</figcaption>
+                <div style="display: flex; gap: 15px; justify-content: center; align-items: center;">
+                    <img src="images/NewFile68.png" alt="Square wave trace" class="about-img" style="width: 300px; max-width: 30%; height: auto;">
+                    <img src="images/NewFile69.png" alt="Triangle wave trace" class="about-img" style="width: 300px; max-width: 30%; height: auto;">
+                    <img src="images/NewFile70.png" alt="Square wave trace" class="about-img" style="width: 300px; max-width: 30%; height: auto;">
+                </div>
+                <figcaption>Oscilloscope traces for the different waveforms.</figcaption>
+            </figure>
+        </div>
+
+        <div class="narrative-text">
+            <h2>Mixer</h2>
+            <p>
+                The second part of the circuit is the mixer. The first part of the mixer is relatively simple,
+                it’s just a summing amplifier. The 5kΩ resistors in the circuit diagram, <code>R<sub>43</sub></code> and <code>R<sub>44</sub></code>, are
+                actually 10kΩ potentiometers, which are used to adjust the amplitude of the adding circuit.
+            </p>
+        </div>
+
+        <div class="narrative-media">
+            <figure>
+                <img src="images/mix.png" alt="Summing amplifier circuit" class="about-img" style="max-width: 70%; height: auto;">
+                <figcaption>Summing amplifier circuit.</figcaption>
+            </figure>
+        </div>
+
+        <div class="narrative-text">
+            <p>
+                The output of this circuit can be compared to the coded mixer. Adding together a square
+                wave and a slightly larger triangle wave returns a new waveform. The real circuit doesn’t
+                exactly follow the same shape as the ideal adder, especially in the negative voltages.
+            </p>
+        </div>
+
+        <div class="narrative-media">
+            <figure>
+                <img src="images/realmix.png" alt="Real and summed waveforms" class="about-img">
+                <figcaption>Component parts of the ideal wave, and the ideal wave compared to the real wave.</figcaption>
+            </figure>
+        </div>
+
+        <div class="narrative-text">
+            <p>
+                The summing amplifier just adds the two voltages, with the output being:
+
+                <math xmlns="http://www.w3.org/1998/Math/MathML" display="block">
+                    <msub>
+                        <mi>V</mi>
+                        <mtext>out</mtext>
+                    </msub>
+                    <mo>=</mo>
+                    <mn>10</mn>
+                    <mtext>k</mtext>
+                    <mo>(</mo>
+                    <mfrac>
+                        <msub>
+                        <mi>V</mi>
+                        <mn>1</mn>
+                        </msub>
+                        <mrow>
+                        <mn>10</mn>
+                        <mtext>k</mtext>
+                        <mo>+</mo>
+                        <msub>
+                            <mi>R</mi>
+                            <mn>44</mn>
+                        </msub>
+                        </mrow>
+                    </mfrac>
+                    <mo>+</mo>
+                    <mfrac>
+                        <msub>
+                        <mi>V</mi>
+                        <mn>2</mn>
+                        </msub>
+                        <mrow>
+                        <mn>10</mn>
+                        <mtext>k</mtext>
+                        <mo>+</mo>
+                        <msub>
+                            <mi>R</mi>
+                            <mn>43</mn>
+                        </msub>
+                        </mrow>
+                    </mfrac>
+                    <mo>)</mo>
+                    </math>
+
+                Assuming that both V1 and V2 have a max voltage of ∼1.5V, the maximum voltage out is
+                going to be 3V, when <code>R<sub>43</sub></code> = <code>R<sub>44</sub></code> = 0. The voltage depends on the value of the potentiometers.
+                This means that the volume of the waveform changes when you adjust the potentiometers.
+                I get around this in my code by implementing a ’wavefolder’ function. This is just a piecewise
+                function, where:
+            </p>
+            <math xmlns="http://www.w3.org/1998/Math/MathML" display="block">
+            <msub>
+                <mi>V</mi>
+                <mtext>out</mtext>
+            </msub>
+            <mo>=</mo>
+            <mrow>
+                <mo>{</mo>
+                <mtable columnalign="left left" rowspacing="0.4em" columnspacing="1.2em">
+                <mtr>
+                    <mtd>
+                    <mn>2</mn>
+                    <mo>(</mo>
+                    <msub><mi>V</mi><mtext>set</mtext></msub>
+                    <mo>)</mo>
+                    <mo>&#x2212;</mo>
+                    <msub><mi>V</mi><mtext>in</mtext></msub>
+                    </mtd>
+                    <mtd>
+                    <mtext>if&#xA0;</mtext>
+                    <msub><mi>V</mi><mtext>in</mtext></msub>
+                    <mo>&gt;</mo>
+                    <mo>+</mo>
+                    <msub><mi>V</mi><mtext>set</mtext></msub>
+                    </mtd>
+                </mtr>
+                <mtr>
+                    <mtd>
+                    <msub><mi>V</mi><mtext>in</mtext></msub>
+                    </mtd>
+                    <mtd>
+                    <mtext>if&#xA0;</mtext>
+                    <mo>+</mo>
+                    <msub><mi>V</mi><mtext>set</mtext></msub>
+                    <mo>&gt;</mo>
+                    <msub><mi>V</mi><mtext>in</mtext></msub>
+                    <mo>&gt;</mo>
+                    <mo>&#x2212;</mo>
+                    <msub><mi>V</mi><mtext>set</mtext></msub>
+                    </mtd>
+                </mtr>
+                <mtr>
+                    <mtd>
+                    <mo>&#x2212;</mo>
+                    <mn>2</mn>
+                    <mo>(</mo>
+                    <msub><mi>V</mi><mtext>set</mtext></msub>
+                    <mo>)</mo>
+                    <mo>&#x2212;</mo>
+                    <msub><mi>V</mi><mtext>in</mtext></msub>
+                    </mtd>
+                    <mtd>
+                    <mtext>if&#xA0;</mtext>
+                    <mo>&#x2212;</mo>
+                    <msub><mi>V</mi><mtext>set</mtext></msub>
+                    <mo>&lt;</mo>
+                    <msub><mi>V</mi><mtext>in</mtext></msub>
+                    </mtd>
+                </mtr>
+                </mtable>
+            </mrow>
+            </math>
+        </div>
+
+        <div class="narrative-media">
+            <figure>
+                <img src="images/clip.png" alt="Wavefolder" class="about-img">
+                <figcaption>Combined waveforms, both with wavfolder and without.</figcaption>
+            </figure>
+        </div>
+
+        <div class="narrative-text">
+            <p>
+                The wavefolder makes sure that the output is a consistent amplitude/volume, and also lets
+                you make more interesting sounds and shapes. This is easy to do in code, but it turns out
+                it’s much harder with analog electronics. It works well in code, badly in LTSpice, and not at
+                all in real life. The wavefolder circuit is supposed to take all the points that are above or below
+                ±1.5V, invert and double it, and then put it in a summing circuit with the initial waveform
+                to subtract the selected points from the total.
+            </p>
+        </div>
+
+        <div class="narrative-media">
+            <figure>
+                <img src="images/vclip.png" alt="Wavefolder circuit" class="about-img">
+                <figcaption>Wavefolder circuit.</figcaption>
+            </figure>
+        </div>
+
+        <div class="narrative-text">
+            <p>
+                This works but only if the combined voltage is ∼2.5V, because of the diode drop. The
+                output amplitude is still dependent on the potentiometer values. The LTSpice output is
+                vaguely what I want, though it is more curved than the ideal wavefolded combo and there are
+                high/low voltage spikes.
+            </p>
+        </div>
+
+        <div class="narrative-media">
+            <figure>
+                <div style="display: flex; gap: 15px; justify-content: center; align-items: center;">
+                    <img src="images/ltspice.png" alt="LTSpice output" class="about-img" style="max-width: 45%; height: auto;">
+                    <img src="images/NewFile73.png" alt="Oscilloscope output" class="about-img" style="max-width: 45%; height: auto;">
+                </div>
+                <figcaption>LTSpice output and oscilloscope output for wavefolder circuit.</figcaption>
+            </figure>
+        </div>
+
+        <div class="narrative-text">
+            <p>
+                This circuit doesn’t work at all in real life, even with the input voltage at ∼2.5V. Instead,
+                it just squishes the output, though it does make some interesting shapes. 
+                Unlike in LTSpice, the output of the first op amp isn’t symmetrical on the breadboard. 
+                This creates a completely different shape than that of either
+                LTSpice or the code.
+            </p>
+        </div>
+
+
+
+    </div>
+    
+
+    <script>
+    const toggleBtn = document.getElementById('theme-toggle');
+    
+    const savedTheme = localStorage.getItem('theme');
+    const systemPrefersDark = window.matchMedia('(prefers-color-scheme: dark)').matches;
+    
+    if (savedTheme === 'dark' || (!savedTheme && systemPrefersDark)) {
+        document.documentElement.setAttribute('data-theme', 'dark');
+        toggleBtn.textContent = '☀️ Light Mode';
+    } else {
+        document.documentElement.setAttribute('data-theme', 'light');
+        toggleBtn.textContent = '🌙 Dark Mode';
+    }
+  
+    toggleBtn.addEventListener('click', () => {
+        const currentTheme = document.documentElement.getAttribute('data-theme');
+        const newTheme = currentTheme === 'dark' ? 'light' : 'dark';
+        
+        document.documentElement.setAttribute('data-theme', newTheme);
+        localStorage.setItem('theme', newTheme);
+        
+        toggleBtn.textContent = newTheme === 'dark' ? '☀️ Light Mode' : '🌙 Dark Mode';
+    });
+    </script>
+
+</body>
+</html>

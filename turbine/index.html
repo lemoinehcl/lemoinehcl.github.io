@@ -1,0 +1,536 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>Turbine Synthesis</title>
+    <link rel="stylesheet" href="../styles.css">
+</head>
+<body>
+    <button id="theme-toggle" class="theme-btn">🌙 Dark Mode</button>
+
+    <h1>Turbine Synthesis</h1>
+
+
+    <div class="header-links">
+        <a href="https://github.com/lemoinehcl/lemoinehcl.github.io/tree/main/turbine">View Source Code on GitHub</a>
+        <a href="../index.html">More Projects</a>
+    </div>
+
+    <div class="narrative-container">
+        <div class="narrative-text">
+            <h2>Introduction</h2>
+            <p>
+                For this project, I attempted to synthesize the sound of a jet turbine, used as an instrument by the band 
+                Einstürzende Neubauten. I started with a simple Karplus-Strong synthesis, which accurately synthesized the 
+                sound of a 1D plucked guitar string. However, this doesn’t work for more complex, inharmonic, sounds. I 
+                switched to using modal synthesis, using a bank of two pole resonant filters, which more closely matched 
+                the sound of the turbine. I extracted information from a recording of the instrument to parameterize the filter.  
+            </p>
+        </div>
+
+        <div class="narrative-text">
+            <h2>Karplus-Strong Synthesis</h2>
+            <p>
+                Karplus-Strong synthesis is a method of synthesizing 1D harmonic motion. It uses a digital waveguide synthesis (DWS). 
+                For DWS, a wavetable is created that consists of a quasi-periodic waveform. The Karplus-Strong equation filters through 
+                this wavetable, taking the average of the current sample and the previous sample: <code>Y<sub>t</sub> = ½(Y<sub>t-p</sub> +Y<sub>t-p-1</sub>)</code>. This models an ideal 
+                vibrating string with a single point of damping, such as a guitar. 
+            </p>
+        </div>
+
+        <div class="narrative-text">
+            <p>
+                Fig. 1 shows a comparison of a real guitar and a guitar synthesized with Karplus-Strong. From the frequency domain 
+                plot, the peaks for the modes largely line up, but the time domain doesn’t look similar. The Karplus-Strong equation 
+                sounds like a guitar, though the tone is a bit more metallic than that of a real guitar. 
+            </p>
+        </div>
+
+        <div class="narrative-media">
+            <figure>
+                <img src="images/real_v_synth_guitar.png" alt="Real vs guitar synthesized with Karplus-Strong" class="about-img">
+                <figcaption>Figure 1. Real guitar vs guitar synthesized with Karplus-Strong.</figcaption>
+            </figure>
+
+            <div class="audio-row">
+                <div class="audio-item">
+                    <audio controls src="audio/guitar_c3.wav"></audio>
+                    <div class="audio-label">Real Guitar</div>
+                </div>
+
+                <div class="audio-item">
+                    <audio controls src="audio/synth_guitar.wav"></audio>
+                    <div class="audio-label">Synth Guitar</div>
+                </div>
+            </div>
+
+        </div>
+
+        <div class="narrative-text">
+            <h2>Metal Scrape</h2>
+            <p>
+                Karplus-Strong is fun, but it only works to synthesize perfectly harmonic one-dimensional motion. I decided 
+                to make a metal scraping noise, which is inharmonic. For this, I used a two-pole resonant filter. A two-pole 
+                filter introduces recursive feedback, allowing it to ring at a specific frequency, much like a physical tuning 
+                fork. This uses the equation:
+            </p>
+            <math xmlns="http://www.w3.org/1998/Math/MathML">
+                <mi>y</mi><mo>[</mo><mi>n</mi><mo>]</mo>
+                <mo>=</mo>
+                <mo>(</mo><mn>1</mn><mo>&minus;</mo><mi>r</mi><mo>)</mo><mi>x</mi><mo>[</mo><mi>n</mi><mo>]</mo>
+                <mo>+</mo>
+                <mn>2</mn><mi>r</mi><mi>cos</mi><mo>(</mo><msub><mi>&omega;</mi><mn>0</mn></msub><mo>)</mo>
+                <mi>y</mi><mo>[</mo><mi>n</mi><mo>&minus;</mo><mn>1</mn><mo>]</mo>
+                <mo>&minus;</mo>
+                <msup><mi>r</mi><mn>2</mn></msup>
+                <mi>y</mi><mo>[</mo><mi>n</mi><mo>&minus;</mo><mn>2</mn><mo>]</mo>
+            </math>
+        </div>
+
+        <div class="narrative-text">
+            <p>
+                Where <code>r</code> is the pole radius, and <code>ω<sub>0</sub></code> is the resonant frequency. <code>r</code> 
+                determines how fast the wave decays. I used a high number, <code>r = 0.998</code>, so it decays slowly. I used 6 inharmonic 
+                modes and ran white noise through two-pole filters for each mode, summing them at the end. This creates a metallic 
+                sound, similar to a metal brush brushing a sheet of metal. There are peaks on the frequency domain plot, Figure 2, 
+                at the different modes.
+            </p>
+        </div>
+
+        <div class="narrative-media">
+            <figure>
+                <img src="images/metal_scrape.png" alt="Metal scrape" class="about-img">
+                <figcaption>Figure 2. Synthesized metal scrape.</figcaption>
+            </figure>
+            <audio controls src="audio/scrape.wav"></audio>
+            <div class="audio-label">Metal scraping sound</div>
+        </div>
+
+        <div class="narrative-text">
+            <h2>Turbine</h2>
+            <p>Since I succeeded in synthesizing a guitar, I decided to move on to a jet turbine.</p>
+        </div>
+
+        <div class="narrative-media">
+            <div style="display: flex; gap: 15px; justify-content: center; align-items: center; flex-wrap: wrap;">
+                <figure style="margin: 0; text-align: center; flex: 1; min-width: 250px;">
+                    <img src="images/turbine2.jpg" alt="Jet turbine" class="about-img" style="width: 100%;">
+                </figure>
+                <figure style="margin: 0; text-align: center; flex: 1; min-width: 250px;">
+                    <img src="images/turbine.jpg" alt="Turbine from the side" class="about-img" style="width: 100%;">
+                </figure>
+            </div>
+            <figcaption>Figure 3. Jet turbine (Compressor spool from a Tumansky R-11/R-13).</figcaption>
+        </div>
+
+        <div class="narrative-text">
+            The specific turbine I’m synthesizing is this one in Figure 3. It’s used as an instrument 
+            by the band Einstürzende Neubauten and is often credited as being a jet engine from a MiG. It’s 
+            featured prominently in many of their songs, most notably Nagorny Karabach. It seems to be 
+            part of a Soviet Cold War-era Tumansky R-11 or R-13 turbojet engine, both of which were used in 
+            the MiG-21. The part used by Neubauten is specifically the compressor spool, which uses multiple 
+            stages of blades with increasing number and decreasing size to raise the air pressure inside the engine.
+        </div>
+
+        <div class="narrative-text">
+            The Neubauten turbine has 10 stages, with the first having the largest blades and the tenth having the 
+            smallest. Figure 3 clearly shows Stage 1 of the turbine, which has 25 blades. I wasn’t able to 
+            find the exact blade sizes for the Tumansky R-11 or R-13, but I was able to estimate their relative sizes, 
+            treating Stage 1 as 100%.
+        </div>
+
+        <div class="narrative-media">
+            <div style="display: flex; align-items: center; gap: 20px;">
+                <figure style="margin: 0; text-align: center;">
+                    <img src="images/turb_stage_blades.png" alt="Turbine Drawing" class="about-img">
+                    <figcaption>Figure 4. Turbine with stage numbers and number of blades.</figcaption>
+                </figure>
+
+                <table>
+                    <tr>
+                        <th>Stage</th>
+                        <th>Relative Size</th>
+                    </tr>
+                    <tr>
+                        <td>1</td>
+                        <td>100%</td>
+                    </tr>
+                    <tr>
+                        <td>2</td>
+                        <td>88%</td>
+                    </tr>
+                    <tr>
+                        <td>3</td>
+                        <td>78%</td>
+                    </tr>
+                    <tr>
+                        <td>4</td>
+                        <td>70%</td>
+                    </tr>
+                    <tr>
+                        <td>5</td>
+                        <td>63%</td>
+                    </tr>
+                    <tr>
+                        <td>6</td>
+                        <td>57%</td>
+                    </tr>
+                    <tr>
+                        <td>7</td>
+                        <td>52%</td>
+                    </tr>
+                    <tr>
+                        <td>8</td>
+                        <td>47%</td>
+                    </tr>
+                    <tr>
+                        <td>9</td>
+                        <td>44%</td>
+                    </tr>
+                    <tr>
+                        <td>10</td>
+                        <td>40%</td>
+                    </tr>
+                </table>
+            </div>
+        </div>
+
+        <div class="narrative-text">
+            <h3>Analyzing the turbine</h3>
+            <p>
+                <a href="https://youtu.be/D_niOl0-XSY?si=bNyuZjU9a80LW2ON&t=1314">This video</a> has a short clip of the turbine being played, which can be used to extract information about it.
+                 In the video, the turbine is being powered by a small motor. Four notes are played by passing a metal 
+                 brush over the blades of the turbine. The four notes are played on: Stage 6, Stage 5, Stage 6, and Stage 7. 
+                 This only gives us three distinct notes to get info from, but that should be sufficient.
+            </p>
+        </div>
+
+        <div class="narrative-media">
+            <figure>
+                <img src="images/full_turbine.png" alt="Full Turbine" class="about-img">
+                <figcaption>Figure 5. Full jet turbine sound in time and frequency domains.</figcaption>
+            </figure>
+            <audio controls src="audio/turbine.wav"></audio>
+            <div class="audio-label">Full jet turbine sound</div>
+        </div>
+
+        <div class="narrative-text">
+            The first step was to extract the first note and remove the background sounds. The first note lasts about 2.5 
+            seconds and is played on Stage 6. There’s a few seconds of silence in the video where the motor is running, but 
+            no notes are being played. I used the Python library <code>noisereduce</code> to help get rid of the low frequency noises, 
+            such as the ambient room noise and some of the motor noise.
+        </div>
+
+        <div class="narrative-media">
+            <figure>
+                <img src="images/turbine_note_1_w_bg.png" alt="First note with bg" class="about-img">
+                <figcaption>Figure 6. First note with background.</figcaption>
+            </figure>
+        </div>
+
+        <div class="narrative-text">
+            After cleaning the signal, the frequency spectrum is much easier to parse. I used a peakfinder to find 
+            the fundamental frequency as well as the overtones, which are needed to properly synthesize the note. 
+            Figure 7 shows the partials for Stage 6, the fundamental (called partial 1 on the plot) is 1016.0 Hz, 
+            which is about 49 cents sharp from a B5. The 412 Hz peak on the plot is most likely the sound of the motor, 
+            but the second note is needed to confirm this. 
+        </div>
+
+        <div class="narrative-text">
+            The second note is played on Stage 5 and is lower than Stage 6. I used the same process as for the first note 
+            to remove the background. However, Stage 6 is still ringing when the second note is played, so I also had to 
+            remove the sound of the first note. This gives a similar plot to the first note. The fundamental frequency 
+            is 652.5 Hz, which is about 18 cents flat from an E5. Figure 8 also shows a peak at 412 Hz, showing that 
+            412 Hz is the sound of the motor.
+        </div>
+
+        <div class="narrative-media">
+            <img src="images/peaks_note_1.png" alt="Spectral peaks, note 1" class="about-img" style="max-width: 70%; height: auto;">
+            <figcaption>Figure 7. Spectral peaks for note 1, stage 6.</figcaption>
+            <img src="images/peaks_note_2.png" alt="Spectral peaks, note 2" class="about-img" style="max-width: 70%; height: auto;">
+            <figcaption>Figure 8. Spectral peaks for note 2, stage 5.</figcaption>
+        </div>
+
+        <div class="narrative-text">
+            The third note is the same as the first, which doesn’t give any useful information. The spectral peaks for the 
+            fourth note, Stage 7, were too indistinct to be useful, but I was able to get the fundamental frequency, 1439.8 Hz, 
+            which is 48 cents flat from a F#6. 
+        </div>
+
+        <div class="narrative-text">
+            From here, I got the frequency ratios <code>f<sub>n</sub>/f<sub>0</sub></code>, which is needed for the synthesis. Since there are only two useful notes, 
+            I averaged the values together to get the frequency ratios used in the synthesis. Figure 9 shows that the plot 
+            is almost linear, but the higher partials are noticeably flat, showing that the turbine does not produce a perfectly 
+            harmonic spectrum. Unlike a perfectly flexible guitar string, the turbine blade is a stiff metal beam. This physical 
+            stiffness adds a restoring force to the higher-frequency vibrations, causing them to ring slightly flat.
+        </div>
+
+        <div class="narrative-media">
+            <figure>
+                <img src="images/partials.png" alt="Upper modes" class="about-img">
+                <figcaption>Figure 9. Frequency Ratios of the partials.</figcaption>
+            </figure>
+        </div>
+
+        <div class="narrative-text">
+            The speed of the motor is also needed. The 412 Hz is some motor noise, but that isn’t the same as the rotational 
+            frequency. A frequency plot of the background noise that I removed from the notes, Figure 10, can be used 
+            for this. The tallest peak is the motor noise at 412 Hz, but there is also a series of distinct peaks that look 
+            to be evenly spaced around 160-220 Hz. Assuming that these are the upper harmonics of the motor, the frequency 
+            of each peak should be <code>n*rotational frequency</code>. The difference in frequency between these peaks is the rotational 
+            frequency of the motor, which is 10.3 Hz, or 617 RPM.
+        </div>
+
+        <div class="narrative-media">
+            <figure>
+                <img src="images/low_freq_bg.png" alt="Low frequency background" class="about-img">
+                <figcaption>Figure 10. Low frequency background noise with equally spaced peaks.</figcaption>
+            </figure>
+        </div>
+
+        <div class="narrative-text">
+            Dividing the 412 Hz motor sound by the rotational frequency, 10.3 Hz, gives exactly 40. This means that Neubauten is 
+            most likely using a gearmotor with a 40 tooth sprocket to spin the turbine. They may be using some sort of V-belt 
+            pulley or gearbox reduction to slow the motor. 
+        </div>
+
+        <div class="narrative-text">
+            The rotational frequency can be used to find the Blade Pass Frequency (BPF). The BPF is simply the rotational frequency 
+            multiplied by the number of blades. This is useful for the synthesis because as the number of blades increases, the 
+            amount of time before the brush hits the next blade is decreased. The reciprocal of the BPF is the amount of time 
+            between each blade, shown in Figure 11. 
+        </div>
+
+        <div class="narrative-text">
+            Before synthesizing the turbine, the pitches for each stage need to be calculated. Only the pitches for stages 5, 6, 
+            and 7 are known. The fundamental frequencies for these three notes aren’t equally spaced, and I knew that the equation 
+            needed to find the pitches for each stage is most likely exponential. I used the equation 
+            <code>pitch = k*(n_blades/relative_size)^2</code> to get the pitch for each stage. k is just a constant, which can be 
+            found with the three known pitches. A plot of the calculated pitches is Figure 11.
+        </div>
+
+        <div class="narrative-media">
+            <figure>
+                <img src="images/pitch_dt_stage.png" alt="Low frequency background" class="about-img">
+                <figcaption>Figure 11. Time between hits per stage and pitch per stage.</figcaption>
+            </figure>
+        </div>
+
+        <div class="narrative-text">
+            The last thing needed before synthesis is the decay time. The note continues ringing for a period of time after the 
+            metal brush is removed, causing the notes to blend into each other. The dB level of the fundamental of the first note 
+            can be used to find the <code>T<sub>60</sub></code>, or the time required for the sound to decrease by 60 dB. Looking at Figure 12, you 
+            can see that the fundamental for the first note never actually decreases by 60 dB. This is because all the stages of 
+            the turbine are connected to a center shaft, so playing one note causes all the others to ring slightly. The two peaks 
+            show the two points where he played Stage 6, and the flat line at the end at -50 dB is the noise floor. I was still able to
+            get <code>T<sub>60</sub></code> from figure 12 by estimating where the amount of time it would take the sound to decrease by 60 dB, 
+            shown by the dotted line. This gives a <code>T<sub>60</sub></code> of 5.14 s.
+        </div>
+
+        <div class="narrative-media">
+            <figure>
+                <img src="images/t60.png" alt="Decay of first fundamental" class="about-img">
+                <figcaption>Figure 12. Decay in dB of the fundamental of the first note.</figcaption>
+            </figure>
+        </div>
+
+        <div class="narrative-text">
+            Here's everything needed to synthesize the sound:
+            <table style="width:60%;">
+                <tr>
+                    <th>Stage</th>
+                    <th># Blades</th>
+                    <th>Relative Size</th>
+                    <th>BPF [Hz]</th>
+                    <th>Pitch [Hz]</th>
+                </tr>
+                <tr>
+                    <td>1</td>
+                    <td>25</td>
+                    <td>100%</td>
+                    <td>257.10</td>
+                    <td>99.84</td>
+                </tr>
+                <tr>
+                    <td>2</td>
+                    <td>29</td>
+                    <td>88%</td>
+                    <td>298.24</td>
+                    <td>173.48</td>
+                </tr>
+                <tr>
+                    <td>3</td>
+                    <td>33</td>
+                    <td>78%</td>
+                    <td>339.37</td>
+                    <td>285.93</td>
+                </tr>
+                <tr>
+                    <td>4</td>
+                    <td>37</td>
+                    <td>70%</td>
+                    <td>380.51</td>
+                    <td>446.30</td>
+                </tr>
+                <tr>
+                    <td>5</td>
+                    <td>41</td>
+                    <td>63%</td>
+                    <td>421.64</td>
+                    <td>676.56</td>
+                </tr>
+                <tr>
+                    <td>6</td>
+                    <td>45</td>
+                    <td>57%</td>
+                    <td>462.78</td>
+                    <td>995.62</td>
+                </tr>
+                <tr>
+                    <td>7</td>
+                    <td>49</td>
+                    <td>52%</td>
+                    <td>503.91</td>
+                    <td>1418.42</td>
+                </tr>
+                <tr>
+                    <td>8</td>
+                    <td>53</td>
+                    <td>48%</td>
+                    <td>545.05</td>
+                    <td>1947.55</td>
+                </tr>
+                <tr>
+                    <td>9</td>
+                    <td>57</td>
+                    <td>44%</td>
+                    <td>586.19</td>
+                    <td>2680.79</td>
+                </tr>
+                <tr>
+                    <td>10</td>
+                    <td>61</td>
+                    <td>40%</td>
+                    <td>627.32</td>
+                    <td>3715.00</td>
+                </tr>
+            </table>
+        </div>
+
+        <div class="narrative-text">
+            <h2>Synthesizing the turbine</h2>
+            <p>
+                To synthesize the turbine, the metal scrape sound I synthesized earlier can be used with some adjustments. 
+                I used the turbine's inharmonic mode ratios instead of the ratios used in the metal scrape. The r value for the metal scrape was just 
+                one consistent number, <code>r = 0.998</code>, but I replaced it with <code>r = 10 ** (-1.5 / (t60 * base_freq * mode_ratio))</code>, 
+                which allows for frequency dependent damping. This means that the higher frequency modes will decay faster 
+                than the lower frequency modes. Using just T_60 in this equation caused all modes to decay at the same rate, 
+                which created a harsh and static-like tail. I also added a sine wave at the BPF to simulate the sound of the metal 
+                brush scraping the blade.
+            </p>
+        </div>
+
+        <div class="narrative-media">
+            <figure>
+                <img src="images/synth_turbine_56.png" alt="Synthesized turbine, stage 5 and 6" class="about-img">
+                <figcaption>Figure 13. Synthesized turbine waveforms and FFT spectra, stages 5 and 6.</figcaption>
+            </figure>
+        </div>
+
+        <div class="narrative-text">
+            <p>
+                The synthesized turbine sounds pretty similar to the real turbine. The synthesized stage 5 and stage 6 can be 
+                compared to the cleaned data from earlier. Their FFT spectra are shown in Figure 14. The first, second, 
+                and fourth partials line up with their real counterparts, though the peaks are much thinner. 
+            </p>
+        </div>
+
+        <div class="narrative-media">
+            <figure>
+                <img src="images/real_v_synth_turbine.png" alt="Synthesized turbine, stage 5 and 6 vs real" class="about-img">
+                <figcaption>Figure 14. FFT spectra comparison between the real and synthesized turbines for stage 5 and 6.</figcaption>
+            </figure>
+            <div class="audio-row">
+                <div class="audio-item">
+                    <audio controls src="audio/synth_turbine_stage_5.wav"></audio>
+                    <div class="audio-label">Synthesized turbine, stage 5</div>
+                </div>
+
+                <div class="audio-item">
+                    <audio controls src="audio/synth_turbine_stage_6.wav"></audio>
+                    <div class="audio-label">Synthesized turbine, stage 6</div>
+                </div>
+            </div>
+        </div>
+
+        <div class="narrative-text">
+            <p>
+                I plotted the waves for each stage as well as their FFT spectra, as shown in Figure 15. The peaks on 
+                the frequency plots get progressively thinner as the pitch increases. The audio has the synthesized sound 
+                for each stage. Listening to the audio, the lower stages are very indistinct, they just sound like noise. 
+                The highest stages are a bit harsh and the 412 Hz sine wave starts to dominate. The middle stages, about 3-7, 
+                sound similar to the actual turbine. 
+            </p>
+        </div>
+
+        <div class="narrative-media">
+            <figure>
+                <img src="images/all_stages.png" alt="All synthesized stages" class="about-img">
+                <figcaption>Figure 15. All synthesized stages.</figcaption>
+            </figure>
+            <audio controls src="audio/all_stages.wav"></audio>
+            <div class="audio-label">All synthesized stages, each for 1 second.</div>
+        </div>
+
+        <div class="narrative-text">
+            <p>
+                Finally, I was able to replicate the sounds from the video:
+            </p>
+        </div>
+
+        <div class="narrative-media">
+            <audio controls src="audio/synth_turbine_seq.wav"></audio>
+            <div class="audio-label">Synthesized turbine sequence.</div>
+        </div>
+
+        <div class="narrative-text">
+            <p>
+                By physically measuring the inharmonic modes, the rotational frequency, and the <code>T<sub>60</sub></code> decay, 
+                I was able to synthesize a complex, non-linear sound. However, while the FFT spectrum matches, 
+                the synthesized sound doesn't sound quite the same as the real thing.
+            </p>
+        </div>
+        
+
+
+    </div>
+    
+
+    <script>
+    const toggleBtn = document.getElementById('theme-toggle');
+    
+    const savedTheme = localStorage.getItem('theme');
+    const systemPrefersDark = window.matchMedia('(prefers-color-scheme: dark)').matches;
+    
+    if (savedTheme === 'dark' || (!savedTheme && systemPrefersDark)) {
+        document.documentElement.setAttribute('data-theme', 'dark');
+        toggleBtn.textContent = '☀️ Light Mode';
+    } else {
+        document.documentElement.setAttribute('data-theme', 'light');
+        toggleBtn.textContent = '🌙 Dark Mode';
+    }
+  
+    toggleBtn.addEventListener('click', () => {
+        const currentTheme = document.documentElement.getAttribute('data-theme');
+        const newTheme = currentTheme === 'dark' ? 'light' : 'dark';
+        
+        document.documentElement.setAttribute('data-theme', newTheme);
+        localStorage.setItem('theme', newTheme);
+        
+        toggleBtn.textContent = newTheme === 'dark' ? '☀️ Light Mode' : '🌙 Dark Mode';
+    });
+    </script>
+
+</body>
+</html>
