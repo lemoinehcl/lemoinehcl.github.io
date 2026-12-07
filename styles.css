@@ -497,7 +497,7 @@ pre {
 }
 
 /* ==========================================================================
-   Turbine Layout
+   Layout
    ========================================================================== */
 .narrative-container {
     max-width: 800px;
@@ -662,16 +662,17 @@ table {
     margin-bottom: 1.5rem;
 }
 
-/* Card Link */
 .card-link {
-    font-weight: 600;
-    color: var(--accent);
+    display: inline-flex;
+    padding: 0.6rem 1.2rem;
+    background: var(--accent); 
+    color: white; 
     text-decoration: none;
-    display: inline-block;
+    font-weight: 600;
+    font-size: 1rem;
     transition: color 0.2s ease;
 }
 
 .card-link:hover {
-    color: var(--accent-hover);
     text-decoration: underline;
 }

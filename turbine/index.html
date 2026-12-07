@@ -197,7 +197,7 @@
         </div>
 
         <div class="narrative-text">
-            <h3>Analyzing the turbine</h3>
+            <h2>Analyzing the turbine</h2>
             <p>
                 <a href="https://youtu.be/D_niOl0-XSY?si=bNyuZjU9a80LW2ON&t=1314">This video</a> has a short clip of the turbine being played, which can be used to extract information about it.
                  In the video, the turbine is being powered by a small motor. Four notes are played by passing a metal 
@@ -236,6 +236,10 @@
             which is about 49 cents sharp from a B5. The 412 Hz peak on the plot is most likely the sound of the motor, 
             but the second note is needed to confirm this. 
         </div>
+        <div class="narrative-media">
+            <img src="images/peaks_note_1.png" alt="Spectral peaks, note 1" class="about-img" style="max-width: 90%; height: auto;">
+            <figcaption>Figure 7. Spectral peaks for note 1, stage 6.</figcaption>
+        </div>
 
         <div class="narrative-text">
             The second note is played on Stage 5 and is lower than Stage 6. I used the same process as for the first note 
@@ -246,9 +250,7 @@
         </div>
 
         <div class="narrative-media">
-            <img src="images/peaks_note_1.png" alt="Spectral peaks, note 1" class="about-img" style="max-width: 70%; height: auto;">
-            <figcaption>Figure 7. Spectral peaks for note 1, stage 6.</figcaption>
-            <img src="images/peaks_note_2.png" alt="Spectral peaks, note 2" class="about-img" style="max-width: 70%; height: auto;">
+            <img src="images/peaks_note_2.png" alt="Spectral peaks, note 2" class="about-img" style="max-width: 90%; height: auto;">
             <figcaption>Figure 8. Spectral peaks for note 2, stage 5.</figcaption>
         </div>
 
@@ -263,7 +265,7 @@
             I averaged the values together to get the frequency ratios used in the synthesis. Figure 9 shows that the plot 
             is almost linear, but the higher partials are noticeably flat, showing that the turbine does not produce a perfectly 
             harmonic spectrum. Unlike a perfectly flexible guitar string, the turbine blade is a stiff metal beam. This physical 
-            stiffness adds a restoring force to the higher-frequency vibrations, causing them to ring slightly flat.
+            stiffness adds a restoring force to the higher-frequency vibrations.
         </div>
 
         <div class="narrative-media">
@@ -306,8 +308,8 @@
             Before synthesizing the turbine, the pitches for each stage need to be calculated. Only the pitches for stages 5, 6, 
             and 7 are known. The fundamental frequencies for these three notes aren’t equally spaced, and I knew that the equation 
             needed to find the pitches for each stage is most likely exponential. I used the equation 
-            <code>pitch = k*(n_blades/relative_size)^2</code> to get the pitch for each stage. k is just a constant, which can be 
-            found with the three known pitches. A plot of the calculated pitches is Figure 11.
+            <code>pitch = k*(n_blades/relative_size)^2</code> to get the pitch for each stage. <code>k</code> is just a constant, which can be 
+            found from the three known pitches. A plot of the calculated pitches is Figure 11.
         </div>
 
         <div class="narrative-media">
@@ -318,13 +320,13 @@
         </div>
 
         <div class="narrative-text">
-            The last thing needed before synthesis is the decay time. The note continues ringing for a period of time after the 
+            The last thing needed is the decay time. The note continues ringing for a period of time after the 
             metal brush is removed, causing the notes to blend into each other. The dB level of the fundamental of the first note 
             can be used to find the <code>T<sub>60</sub></code>, or the time required for the sound to decrease by 60 dB. Looking at Figure 12, you 
             can see that the fundamental for the first note never actually decreases by 60 dB. This is because all the stages of 
             the turbine are connected to a center shaft, so playing one note causes all the others to ring slightly. The two peaks 
             show the two points where he played Stage 6, and the flat line at the end at -50 dB is the noise floor. I was still able to
-            get <code>T<sub>60</sub></code> from figure 12 by estimating where the amount of time it would take the sound to decrease by 60 dB, 
+            get <code>T<sub>60</sub></code> from Figure 12 by estimating the amount of time it would take the sound to decrease by 60 dB, 
             shown by the dotted line. This gives a <code>T<sub>60</sub></code> of 5.14 s.
         </div>
 
@@ -416,16 +418,20 @@
                     <td>3715.00</td>
                 </tr>
             </table>
+            <p>
+                Along with the frequency ratios: 1.00, 1.97, 3.17, 4.04, 6.24, 8.22, and the <code>T<sub>60</sub></code> decay
+                time, 5.14 seconds.
+            </p>
         </div>
 
         <div class="narrative-text">
             <h2>Synthesizing the turbine</h2>
             <p>
-                To synthesize the turbine, the metal scrape sound I synthesized earlier can be used with some adjustments. 
+                To synthesize the turbine, the metal scrape sound from the two-pole filter earlier can be used with some adjustments. 
                 I used the turbine's inharmonic mode ratios instead of the ratios used in the metal scrape. The r value for the metal scrape was just 
                 one consistent number, <code>r = 0.998</code>, but I replaced it with <code>r = 10 ** (-1.5 / (t60 * base_freq * mode_ratio))</code>, 
                 which allows for frequency dependent damping. This means that the higher frequency modes will decay faster 
-                than the lower frequency modes. Using just T_60 in this equation caused all modes to decay at the same rate, 
+                than the lower frequency modes. Using just <code>T<sub>60</sub></code> in this equation caused all modes to decay at the same rate, 
                 which created a harsh and static-like tail. I also added a sine wave at the BPF to simulate the sound of the metal 
                 brush scraping the blade.
             </p>
@@ -469,7 +475,7 @@
                 I plotted the waves for each stage as well as their FFT spectra, as shown in Figure 15. The peaks on 
                 the frequency plots get progressively thinner as the pitch increases. The audio has the synthesized sound 
                 for each stage. Listening to the audio, the lower stages are very indistinct, they just sound like noise. 
-                The highest stages are a bit harsh and the 412 Hz sine wave starts to dominate. The middle stages, about 3-7, 
+                The highest stages are a bit harsh and the motor noise gets more noticeable. The middle stages, about 3-7, 
                 sound similar to the actual turbine. 
             </p>
         </div>
