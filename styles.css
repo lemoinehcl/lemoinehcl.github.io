@@ -19,7 +19,7 @@
    Theme Toggle Button
    ========================================================================== */
 .theme-btn {
-    position: fixed;
+    position: absolute;
     top: 1.5rem;
     right: 1.5rem;
     background-color: var(--card-bg);
@@ -500,7 +500,7 @@ pre {
    Layout
    ========================================================================== */
 .narrative-container {
-    max-width: 800px;
+    max-width: 1000px;
     margin: 0 auto;
     line-height: 1.8;
     font-size: 1.05rem;
